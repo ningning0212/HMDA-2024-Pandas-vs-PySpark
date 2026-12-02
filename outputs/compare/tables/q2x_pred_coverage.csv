@@ -1,0 +1,3 @@
+group,lenders,share_of_lenders,decided,share_of_decided,denial_rate,median_decided_per_lender,p90_decided_per_lender,largest_lender_decided
+Lenders kept in predictive population,2878,0.5842468534307754,8383646,0.9678896217509129,0.24654273331674548,443.5,4321.300000000002,451284
+Lenders removed (any Exempt value),2048,0.4157531465692245,278133,0.03211037824908717,0.13135801936483624,91.0,267.29999999999995,2022

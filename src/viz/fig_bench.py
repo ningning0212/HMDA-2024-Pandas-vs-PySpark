@@ -9,6 +9,7 @@ from .common import C_ALT, C_GREY, C_HI, C_MAIN, new_multipanel, save
 
 TIE = "Tie / inconclusive"
 WL_LABEL = {"lender_groupby": "lender group-by", "median_by_state": "median by state"}
+WL_COLOUR = {"lender_groupby": "#555555", "median_by_state": "#B8B8B8"}   # greys: not an engine colour
 
 
 def _order(d):
@@ -36,7 +37,7 @@ def build(cns, T, out, cfg):
         ax.set_ylabel("Compute time, median (s)")
         ax.set_title(WL_LABEL[w], fontsize=5.5)
         if lab == "a":
-            ax.legend(frameon=False, fontsize=5)
+            ax.legend(frameon=False, fontsize=6)
 
     # c: speedup, bars grouped by workload; hatched = Tie / inconclusive
     ax = mp.panel("c", 42, 42, margin_right=0)
@@ -48,7 +49,7 @@ def build(cns, T, out, cfg):
         g = _order(a[a["workload"] == w])
         for r in g.itertuples():
             tie = r.faster_method == TIE
-            col = C_MAIN if w == wls[0] else C_ALT
+            col = WL_COLOUR[w]      # review fix: workload colours differ from the engine colours (blue = Pandas, orange = PySpark)
             b = ax.bar(pos, r.speedup_pandas_over_spark, color=col, width=w_bar)[0]
             if tie:
                 b.set_facecolor("white"); b.set_edgecolor(col); b.set_hatch("////"); b.set_linewidth(0.6)
@@ -60,9 +61,10 @@ def build(cns, T, out, cfg):
     ax.set_xticklabels(labels, fontsize=5)
     ax.set_xlabel("Data size, by workload (" + " | ".join(WL_LABEL[w] for w in wls) + ")", fontsize=5.5)
     ax.set_ylabel("Speedup = T_Pandas / T_Spark")
-    ax.legend(handles=[Patch(facecolor=C_MAIN, label=WL_LABEL[wls[0]]), Patch(facecolor=C_ALT, label=WL_LABEL[wls[-1]]),
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.45)   # headroom so the legend does not cover the 100% bars
+    ax.legend(handles=[Patch(facecolor=WL_COLOUR[wls[0]], label=WL_LABEL[wls[0]]), Patch(facecolor=WL_COLOUR[wls[-1]], label=WL_LABEL[wls[-1]]),
                        Patch(facecolor="white", edgecolor="black", hatch="////", label=TIE)],
-              frameon=False, fontsize=5, loc="upper left")
+              frameon=False, fontsize=6, loc="upper left")
 
     # d: peak memory, grouped by workload x fraction
     ax = mp.panel("d", 42, 42)
@@ -102,12 +104,13 @@ def build(cns, T, out, cfg):
                         color=col, marker="o" if w == wls[0] else "s", ms=3, lw=0.8, ls=ls, capsize=2,
                         label=f"{lab}, {WL_LABEL[w]}")
             ax.plot(np.arange(len(rc))[tie_rc], rc[e].to_numpy()[tie_rc], "o" if w == wls[0] else "s", mfc="white", mec=col, ms=4, zorder=4)
-    ax.plot([], [], "o", mfc="white", mec="black", ms=4, ls="", label=TIE)
+    if (t3[t3["scenario"] == "read_compute"]["faster_method"] == TIE).any():     # review fix: no legend entry for a case that does not occur
+        ax.plot([], [], "o", mfc="white", mec="black", ms=4, ls="", label=TIE)
     ax.set_xticks(range(len(rc)))
     ax.set_xticklabels(rc["data_size"])
     ax.set_xlabel("Data size")
     ax.set_ylabel("Read + compute, median (s)")
-    ax.legend(frameon=False, fontsize=4.5)
+    ax.legend(frameon=False, fontsize=5.5, loc="upper left", labelspacing=0.3)
     save(cns, out / "fig5_engine_benchmark", cfg["figures"]["formats"], cfg["figures"]["dpi"])
 
     obs = []
@@ -117,7 +120,7 @@ def build(cns, T, out, cfg):
     n100 = int(_order(t3).iloc[-1]["records"])
     return {"title": "Relative speed of Pandas and PySpark depends on data size, workload and on what is timed",
             "panels": "a-b, compute-only median time (bars = min-max over repeats) for the lender group-by and the exact median by state. "
-                      "c, speedup T_Pandas / T_Spark per workload (above 1 = Spark faster; hatched bars = Tie / inconclusive). "
+                      "c, speedup T_Pandas / T_Spark per workload (above 1 = Spark faster; dark grey = lender group-by, light grey = median by state, hatched = Tie / inconclusive). "
                       "d, peak memory in fresh processes. e, start-up costs. f, read + compute scenario for both workloads (hollow markers = Tie / inconclusive).",
             "stats": "Median of repeated runs after warm-up; seeded rotated cell order; Spark cached and counted before timing in a-c. "
                      "A cell is Tie / inconclusive when the min-max ranges overlap or either cell is unstable (max/min > 1.5). "

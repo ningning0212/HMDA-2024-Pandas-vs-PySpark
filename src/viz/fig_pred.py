@@ -7,17 +7,26 @@ import pandas as pd
 from .common import C_ALT, C_GREY, C_HI, C_MAIN, new_multipanel, save
 
 
+FEATURE_LABEL = {"dti_band": "DTI band", "loan_purpose": "Loan purpose", "loan_type": "Loan type", "cltv": "CLTV",
+                 "log_loan_amount": "Loan amount (log)", "log_property_value": "Property value (log)", "log_income": "Income (log)",
+                 "state_code": "State", "lien_status": "Lien status", "occupancy_type": "Occupancy", "construction_method": "Construction method",
+                 "total_units": "Number of units", "term_years": "Term (years)", "lender_log_apps": "Lender volume (log)",
+                 "lender_share_loan_type_1": "Lender share: conventional", "lender_share_loan_type_2": "Lender share: FHA",
+                 "lender_share_purpose_1": "Lender share: purchase", "lender_share_purpose_31": "Lender share: refinance",
+                 "lender_share_purpose_32": "Lender share: cash-out refi", "lender_share_purpose_4": "Lender share: other purpose"}
+
+
 def build(cns, T, out, cfg):
     pred = T("pred_test_sample")
     met = T("pred_metrics")
     imp = T("pred_importance")
     models = [c for c in pred.columns if c != "y_true"]
     display = {
-        "LR product-only": "LR product",
-        "LR full, no lender profiles": "LR full - profiles",
+        "LR product-only": "LR, product only",
+        "LR full, no lender profiles": "LR, no lender profile",
         "LR full": "LR full",
-        "Gradient boosting, no lender profiles": "GB - profiles",
-        "Gradient boosting": "GB",
+        "Gradient boosting, no lender profiles": "GB, no lender profile",
+        "Gradient boosting": "GB full",
     }
     plot_pred = pred.rename(columns=display)
     plot_models = [display.get(m, m) for m in models]
@@ -36,7 +45,7 @@ def build(cns, T, out, cfg):
     if "test_roc_auc_ci_lo" in m:
         ax.hlines(range(len(m)), m["test_roc_auc_ci_lo"], m["test_roc_auc_ci_hi"], color="black", lw=0.8)
     ax.set_yticks(range(len(m)))
-    ax.set_yticklabels(m["model"].map(lambda x: display.get(x, x)), fontsize=5)
+    ax.set_yticklabels(m["model"].map(lambda x: display.get(x, x)), fontsize=6)
     lo = float(m["test_roc_auc_ci_lo"].min()) if "test_roc_auc_ci_lo" in m else float(m["test_roc_auc"].min())
     ax.set_xlim(min(0.45, lo - 0.02), 1.0)
     base = met[met["model"].str.startswith("Training-prior")]
@@ -48,7 +57,7 @@ def build(cns, T, out, cfg):
     i = imp.head(10).iloc[::-1]
     ax.barh(range(len(i)), i["auc_drop_mean"], xerr=i["auc_drop_std"], color=C_ALT, height=0.6, error_kw=dict(lw=0.6))
     ax.set_yticks(range(len(i)))
-    ax.set_yticklabels(i["feature"], fontsize=5)
+    ax.set_yticklabels(i["feature"].map(lambda f: FEATURE_LABEL.get(f, f.replace("_", " "))), fontsize=6)
     ax.set_xlabel("Drop in test ROC-AUC when feature is shuffled (gradient boosting)")
     save(cns, out / "fig6_predictive", cfg["figures"]["formats"], cfg["figures"]["dpi"])
     best = met[met["model"].isin(models)].sort_values("test_roc_auc", ascending=False).iloc[0]

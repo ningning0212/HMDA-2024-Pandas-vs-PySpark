@@ -1,0 +1,2 @@
+eligible_lenders,mean_oe_unweighted,median_oe,mean_oe_weighted_by_decisions,weighted_median_oe,pooled_oe_eligible,pooled_oe_all_lenders,share_lenders_oe_below_1,share_decisions_in_lenders_oe_below_1,share_lenders_oe_below_half
+3180,0.6157918549932406,0.4994650821989658,0.9914651410336034,0.7350574774094583,1.005414427150874,1.0,0.8503144654088051,0.6373180084227893,0.5012578616352201

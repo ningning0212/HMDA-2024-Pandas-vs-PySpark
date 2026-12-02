@@ -1,0 +1,7 @@
+criterion,lenders_flagged,flagged_high,flagged_low,share_of_eligible
+"Poisson 95% interval excludes 1 (Garwood), every lender",2693,317,2376,0.8468553459119497
+"Overdispersion-adjusted funnel, 95% limits (phi = 41.2)",423,96,327,0.1330188679245283
+"Overdispersion-adjusted funnel, 99.8% limits",180,60,120,0.05660377358490566
+"Random-effects z, 99.8% (tau = 0.66)",49,17,32,0.015408805031446541
+Material: |O-E| >= 100 denials and O/E outside 0.5-2,549,37,512,0.17264150943396225
+Random-effects 99.8% AND material,43,15,28,0.013522012578616353

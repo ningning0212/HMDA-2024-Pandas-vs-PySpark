@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\caption{Criteria for flagging unusual lenders among \XEligTotal{} eligible lenders. ``Above'' and ``below'' refer to O/E.}
+\label{tab:screen}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Criterion & Flagged (share) & Above & Below\\
+\midrule
+Poisson 95\% interval (Garwood), each lender & 2,693 (84.7\%) & 317 & 2,376\\
+Funnel, 95\% limits, overdispersion-adjusted & 423 (13.3\%) & 96 & 327\\
+Funnel, 99.8\% limits, overdispersion-adjusted & 180 (5.7\%) & 60 & 120\\
+Random-effects $z$, 99.8\% & 49 (1.5\%) & 17 & 32\\
+Material: $|O-E|\ge100$ and O/E outside 0.5--2 & 549 (17.3\%) & 37 & 512\\
+Random-effects 99.8\% and material & 43 (1.4\%) & 15 & 28\\
+\bottomrule
+\end{tabular}
+\end{table*}

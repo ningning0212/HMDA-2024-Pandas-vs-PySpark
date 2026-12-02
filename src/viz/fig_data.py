@@ -19,15 +19,15 @@ def build(cns, T, out, cfg):
     nonval = 1 - p["VALUE"] if "VALUE" in p else p.sum(axis=1)
     order = nonval.sort_values().index
     left = np.zeros(len(order))
-    colors = {"NA": C_ALT, "EXEMPT": C_HI, "EMPTY": C_GREY, "UNPARSABLE": "black"}
+    colors = {"NA": C_ALT, "EXEMPT": C_MAIN, "EMPTY": C_GREY, "UNPARSABLE": "black"}   # review fix: Exempt was vermillion, too close to NA orange
     for s in [c for c in p.columns if c != "VALUE"]:
         v = p.loc[order, s].to_numpy()
         ax.barh(range(len(order)), v, left=left, color=colors.get(s, C_GREY), label=s, height=0.7)
         left += v
     ax.set_yticks(range(len(order)))
-    ax.set_yticklabels(order, fontsize=5.5)
-    ax.set_xlabel("Share of records not a plain number (fraction)")
-    ax.legend(fontsize=5, frameon=False, loc="lower right")
+    ax.set_yticklabels(order, fontsize=6.5)
+    ax.set_xlabel("Share of records (fraction)")
+    ax.legend(fontsize=6, frameon=False, loc="lower right")
     ax = mp.panel("b", 32, 43)
     ax.bar(np.log10((h1["bin_low"] * h1["bin_high"]) ** 0.5), h1["n"] / 1e3, width=0.1, color=C_MAIN)
     ax.set_xlabel("Loan amount (log10 USD)")

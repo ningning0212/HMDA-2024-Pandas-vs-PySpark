@@ -38,7 +38,7 @@ def build(cns, T, out, cfg):
     mp = new_multipanel(cns)
     ax = mp.panel("a", 62, 45, margin_bottom=18)
     boxes_from_percentiles(ax, ir, ir["label"], positions=range(len(ir)), horizontal=True)
-    ax.set_yticklabels(ir["label"], fontsize=5)
+    ax.set_yticklabels(ir["label"], fontsize=6)
     ax.set_xlabel("Interest rate (%)")
     ax.set_title(f"n={int(ir['n_valid'].sum()):,}", fontsize=5.5)
     ax = mp.panel("b", 62, 45, margin_bottom=18, margin_right=0)
@@ -57,13 +57,13 @@ def build(cns, T, out, cfg):
                  "log_property_value": "log property value"}
         d["label"] = d["term"].map(label)
         cns.forestplot(data=d, label="label", estimate="coef", lower="ci_lo_cluster", upper="ci_hi_cluster", reference=0, ax=ax,
-                       xlabel="OLS coefficient (pp per unit)", add_pvalue=False)
-        ax.tick_params(labelsize=5)
+                       xlabel="OLS coefficient (pp per unit of regressor)", add_pvalue=False)
+        ax.tick_params(labelsize=6)
         lo, hi = float(d["ci_lo_cluster"].min()), float(d["ci_hi_cluster"].max())
         pad = 0.08 * (hi - lo if hi > lo else 1.0)
         ax.set_xlim(min(lo, 0) - pad, max(hi, 0) + pad)
         ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
-        ax.set_title(f"{target}; complete-case n={int(n):,}", fontsize=5.5)
+        ax.set_title(f"{target}; complete-case n={int(n):,}", fontsize=6.5)
 
     rir = rs[rs["y"] == "interest_rate"].iloc[0]
     rsp = rs[rs["y"] == "rate_spread"].iloc[0]

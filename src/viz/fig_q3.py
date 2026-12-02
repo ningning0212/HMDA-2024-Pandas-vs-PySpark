@@ -21,7 +21,7 @@ def build(cns, T, out, cfg):
         # The top row needs enough physical space for rotated tick labels and
         # its x-axis title; otherwise those elements collide with the titles
         # of the lower row when the figure is embedded at report width.
-        row_bottom = 22 if k < 2 else 6
+        row_bottom = 25 if k < 2 else 6
         ax = mp.panel(letters[k], 72, 39, margin_bottom=row_bottom,
                       margin_right=0 if k % 2 == 1 else None)
         k += 1
@@ -37,12 +37,12 @@ def build(cns, T, out, cfg):
         ax.plot(x[hollow], t["denial_rate"][hollow], "o", mfc="white", mec=C_ALT, ms=3.5)
         ax.set_xticks(x)
         labels = [str(b).replace("~OUTSIDE_DOMAIN", "Out-of-domain").replace("~", "") for b in t["band"]]
-        ax.set_xticklabels(labels, rotation=35, ha="right", fontsize=5)
+        ax.set_xticklabels(labels, rotation=35, ha="right", fontsize=6)
         ax.set_ylabel("Denial rate")
         pct_axis(ax, "y")
         ar = assoc[assoc["variable"] == var].iloc[0]
         ax.set_title(f"{xl}\nvalid n={int(ar['n_decided_valid_bands']):,}; corrected V={ar['V_bias_corrected']:.3f}",
-                     fontsize=5.5)
+                     fontsize=6.5)
     save(cns, out / "fig3_q3_finance_bands", cfg["figures"]["formats"], cfg["figures"]["dpi"])
     top = assoc.sort_values("V_bias_corrected", ascending=False).iloc[0]
     return {"title": "Denial rates move with applicant-finance bands, and recording of the bands differs by outcome",

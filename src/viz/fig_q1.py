@@ -4,6 +4,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from matplotlib.lines import Line2D
+from matplotlib.ticker import PercentFormatter
+
 from .common import C_ALT, C_GREY, C_HI, C_LO, C_MAIN, errorbar_h, new_multipanel, pct_axis, product_label, save
 
 
@@ -27,7 +30,7 @@ def build(cns, T, out, cfg):
     ax.plot(shown["orig_share"], y - 0.12, "s", color=C_ALT, ms=2.8, label="Originated / applications")
     ax.set_yticks(y)
     ax.set_yticklabels(lab, fontsize=5)
-    ax.set_xlabel("Rate (own denominator)")
+    ax.set_xlabel("Rate (denominator as in legend)")
     pct_axis(ax, "x")
     ax.set_xlim(0, 1)
     ax.legend(frameon=False, fontsize=4.8, loc="lower right", labelspacing=0.2, handletextpad=0.3)
@@ -39,18 +42,23 @@ def build(cns, T, out, cfg):
     ax = mp.panel("b", 44, 55, margin_bottom=18, margin_right=2)
     im = ax.imshow(m.values, cmap="viridis", aspect="auto")
     ax.set_xticks(range(m.shape[1]))
-    ax.set_xticklabels(m.columns, fontsize=5)
+    ax.set_xticklabels(m.columns, fontsize=6)
     ax.set_yticks(range(m.shape[0]))
-    ax.set_yticklabels(m.index, fontsize=5)
+    ax.set_yticklabels(m.index, fontsize=6)
+    # colour scale (review fix): the cell labels are percentages, the colour bar states the unit
+    cax = ax.inset_axes([1.05, 0.0, 0.07, 1.0])
+    cb = ax.figure.colorbar(im, cax=cax, format=PercentFormatter(1.0, decimals=0))
+    cb.ax.tick_params(labelsize=5.5, length=2)
+    cb.set_label("Denial rate (%)", fontsize=6)
     ax.set_xlabel("Loan type")
     ax.set_ylabel("State (10 largest by decided volume)")
     for i in range(m.shape[0]):
         for j in range(m.shape[1]):
             v = m.values[i, j]
             if np.isfinite(v):
-                ax.text(j, i, f"{v * 100:.0f}", ha="center", va="center", fontsize=4, color="white" if v < np.nanmedian(m.values) else "black")
+                ax.text(j, i, f"{v * 100:.0f}", ha="center", va="center", fontsize=5, color="white" if v < np.nanmedian(m.values) else "black")
     # c: Spearman
-    ax = mp.panel("c", 42, 50, margin_bottom=12, margin_right=0)
+    ax = mp.panel("c", 42, 50, margin_bottom=12)   # review fix: default right margin, panel d no longer touches c
     ev = cons[cons["evaluated"].astype(bool)]
     ax.hist(ev["spearman_rho"].dropna(), bins=np.linspace(-1, 1, 21), color=C_MAIN, edgecolor="white", lw=0.4)
     ax.axvline(summ["rho_threshold"], color=C_HI, ls="--", lw=0.8)
@@ -65,14 +73,18 @@ def build(cns, T, out, cfg):
     ax.scatter(sel["oe_ratio"], range(len(sel)), c=colr, s=9, zorder=3)
     ax.axvline(1, color="black", lw=0.5, ls=":")
     ax.set_yticks(range(len(sel)))
-    ax.set_yticklabels(sel["state_code"], fontsize=5)
+    ax.set_yticklabels(sel["state_code"], fontsize=6)
     ax.set_xlabel("State denial O/E (product-mix standardised)")
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", color=C_HI, ms=3.5, label="interval above 1 (more denials than expected)"),
+                       Line2D([], [], marker="o", ls="", color=C_LO, ms=3.5, label="interval below 1 (fewer than expected)"),
+                       Line2D([], [], marker="o", ls="", color=C_GREY, ms=3.5, label="interval includes 1")],
+              frameon=False, fontsize=5.2, loc="lower right", handletextpad=0.2, labelspacing=0.25)
     save(cns, out / "fig1_q1_products_states", cfg["figures"]["formats"], cfg["figures"]["dpi"])
     hi, lo = prod.iloc[-1], prod.iloc[0]
     return {"title": "Denial rates differ by loan product and are broadly consistent across states",
             "panels": "a, denial rate and origination share for the 12 largest product cells (different denominators). "
-                      "b, state x loan type denial rate (cell label = percent denied). c, Spearman correlation between each state's product-level rates and the national pattern "
-                      "(dashed = threshold). d, state observed/expected denial extremes after product-mix standardisation. "
+                      "b, state x loan type denial rate (colour bar and cell labels = percent denied). c, Spearman correlation between each state's product-level rates and the national pattern "
+                      "(dashed = threshold). d, state observed/expected denial extremes after product-mix standardisation (orange = interval above 1, blue = interval below 1, grey = interval includes 1). "
                       "State origination-share results are reported in the accompanying table rather than adding another crowded panel.",
             "stats": "Wilson 95% intervals (a); Spearman on product cells meeting the configured size threshold (c), interpreted as agreement in product ranking, "
                       "not equality of state rates; Garwood 95% intervals for O/E (d). Differences are associations, not causal effects.",

@@ -13,14 +13,14 @@ The 'Observed' line is generated from the result tables. Write the final claim a
 ## fig1_q1_products_states
 
 **Fig. 1 |** Denial rates differ by loan product and are broadly consistent across states.
-- Panels: a, denial rate and origination share for the 12 largest product cells (different denominators). b, state x loan type denial rate (cell label = percent denied). c, Spearman correlation between each state's product-level rates and the national pattern (dashed = threshold). d, state observed/expected denial extremes after product-mix standardisation. State origination-share results are reported in the accompanying table rather than adding another crowded panel.
+- Panels: a, denial rate and origination share for the 12 largest product cells (different denominators). b, state x loan type denial rate (colour bar and cell labels = percent denied). c, Spearman correlation between each state's product-level rates and the national pattern (dashed = threshold). d, state observed/expected denial extremes after product-mix standardisation (orange = interval above 1, blue = interval below 1, grey = interval includes 1). State origination-share results are reported in the accompanying table rather than adding another crowded panel.
 - Statistics: Wilson 95% intervals (a); Spearman on product cells meeting the configured size threshold (c), interpreted as agreement in product ranking, not equality of state rates; Garwood 95% intervals for O/E (d). Differences are associations, not causal effects.
 - n and unit: n = 8,661,779 decided applications for denial and 10,781,992 applications for origination share; unit = application record; state NA (location not provided) excluded from b-d.
 
 ## fig2_q2_lenders
 
 **Fig. 2 |** Lender denial rates are widely dispersed, and much of the spread persists within common product segments.
-- Panels: a, distribution of lender denial rates (eligible lenders; dashed = national rate). b, observed/expected denials versus lender size (red/blue = interval excludes 1). c, observed/expected denials versus raw rate (dotted = O/E 1; raw rate shown 0-100%). d, dispersion overall and within the largest segments.
+- Panels: a, distribution of lender denial rates (eligible lenders; dashed = national rate). b, observed/expected denials versus lender size (orange = Garwood interval above 1, blue = interval below 1, grey = interval includes 1). c, observed/expected denials versus raw rate (dotted = O/E 1; raw rate shown 0-100%). d, dispersion overall and within the largest segments.
 - Statistics: Lenders need at least 100 decided applications; Garwood intervals for O/E; whiskers = 5th-95th percentile. Standardisation reduces product-mix differences but does not remove confounding (no credit score, income controls or lender policy).
 - n and unit: n = 3180 eligible of 4926 lenders; unit = lender.
 - Observed: Lender rate p5-p95: 1.2% to 41.0% (median 11.7%); IQR changes from 16.2 to 12.9 pp, while standard deviation changes from 0.134 to 0.137; the two dispersion measures are reported separately.
@@ -44,7 +44,7 @@ The 'Observed' line is generated from the result tables. Write the final claim a
 ## fig5_engine_benchmark
 
 **Fig. 5 |** Relative speed of Pandas and PySpark depends on data size, workload and on what is timed.
-- Panels: a-b, compute-only median time (bars = min-max over repeats) for the lender group-by and the exact median by state. c, speedup T_Pandas / T_Spark per workload (above 1 = Spark faster; hatched bars = Tie / inconclusive). d, peak memory in fresh processes. e, start-up costs. f, read + compute scenario for both workloads (hollow markers = Tie / inconclusive).
+- Panels: a-b, compute-only median time (bars = min-max over repeats) for the lender group-by and the exact median by state. c, speedup T_Pandas / T_Spark per workload (above 1 = Spark faster; dark grey = lender group-by, light grey = median by state, hatched = Tie / inconclusive). d, peak memory in fresh processes. e, start-up costs. f, read + compute scenario for both workloads (hollow markers = Tie / inconclusive).
 - Statistics: Median of repeated runs after warm-up; seeded rotated cell order; Spark cached and counted before timing in a-c. A cell is Tie / inconclusive when the min-max ranges overlap or either cell is unstable (max/min > 1.5). Valid for these two workloads and this machine only.
 - n and unit: n = 12,259,199 records at 100%; unit = application record; two aggregation tasks.
 - Observed: lender group-by at 100%: Pandas 0.704 s, PySpark 0.454 s, faster = PySpark; median by state at 100%: Pandas 0.928 s, PySpark 0.565 s, faster = PySpark.
